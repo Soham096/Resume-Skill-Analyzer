@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Resume - Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-upload"></i> Upload Your Resume
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="mb-4">
+                        <label for="file" class="form-label">Select Resume File</label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".pdf,.docx" required>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle"></i> 
+                            Supported formats: PDF, DOCX (Max size: 16MB)
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                            <i class="fas fa-cloud-upload-alt"></i> Upload and Analyze
+                        </button>
+                        <div class="progress d-none" id="uploadProgress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upload Tips -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-check-circle"></i> Best Practices
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="fas fa-chevron-right text-success"></i> 
+                                Use standard section headers (Experience, Education, Skills)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-chevron-right text-success"></i> 
+                                Include relevant keywords for your target role
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-chevron-right text-success"></i> 
+                                Keep formatting simple and clean
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-chevron-right text-success"></i> 
+                                Include complete contact information
+                            </li>
+                            <li>
+                                <i class="fas fa-chevron-right text-success"></i> 
+                                Use action verbs and quantify achievements
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle"></i> Common Issues
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="fas fa-times text-danger"></i> 
+                                Complex graphics and images
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-times text-danger"></i> 
+                                Non-standard fonts and formatting
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-times text-danger"></i> 
+                                Missing contact information
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-times text-danger"></i> 
+                                Too many or too few keywords
+                            </li>
+                            <li>
+                                <i class="fas fa-times text-danger"></i> 
+                                Inconsistent date formats
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Preview -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">
+            <i class="fas fa-chart-pie"></i> What You'll Get
+        </h3>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-percentage fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">ATS Compatibility Score</h5>
+                <p class="card-text">See how well your resume performs with automated screening systems</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-search fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Keyword Analysis</h5>
+                <p class="card-text">Identify important keywords you're missing for your target role</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-tools fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Skills Assessment</h5>
+                <p class="card-text">Get a breakdown of your technical and soft skills</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-magic fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Improvement Tips</h5>
+                <p class="card-text">Receive personalized suggestions to enhance your resume</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    const uploadBtn = document.getElementById('uploadBtn');
+    const progress = document.getElementById('uploadProgress');
+    
+    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    uploadBtn.disabled = true;
+    progress.classList.remove('d-none');
+    
+    // Simulate progress
+    let width = 0;
+    const interval = setInterval(function() {
+        if (width >= 90) {
+            clearInterval(interval);
+        } else {
+            width += Math.random() * 15;
+            progress.querySelector('.progress-bar').style.width = width + '%';
+        }
+    }, 500);
+});
+
+// File validation
+document.getElementById('file').addEventListener('change', function() {
+    const file = this.files[0];
+    const maxSize = 16 * 1024 * 1024; // 16MB
+    
+    if (file && file.size > maxSize) {
+        alert('File size too large. Please select a file smaller than 16MB.');
+        this.value = '';
+        return;
+    }
+    
+    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    if (file && !allowedTypes.includes(file.type)) {
+        alert('Invalid file type. Please select a PDF or DOCX file.');
+        this.value = '';
+        return;
+    }
+});
+</script>
+{% endblock %}

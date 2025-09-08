@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Builder - Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="display-6 mb-4">
+            <i class="fas fa-edit"></i> Resume Builder
+        </h1>
+    </div>
+</div>
+
+<!-- Coming Soon Notice -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-tools fa-4x text-muted mb-4"></i>
+                <h2 class="card-title">Resume Builder Coming Soon</h2>
+                <p class="card-text lead">
+                    We're working on an advanced resume builder with ATS-optimized templates 
+                    and real-time suggestions. Stay tuned!
+                </p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-magic"></i> Features Coming
+                                </h5>
+                                <ul class="list-unstyled text-start">
+                                    <li class="mb-2"><i class="fas fa-check text-success"></i> ATS-optimized templates</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success"></i> Real-time content suggestions</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success"></i> Industry-specific layouts</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success"></i> Keyword optimization</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success"></i> Multiple format exports</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-rocket"></i> What You Can Do Now
+                                </h5>
+                                <ul class="list-unstyled text-start">
+                                    <li class="mb-2">
+                                        <a href="{{ url_for('upload_resume') }}" class="text-decoration-none">
+                                            <i class="fas fa-upload text-primary"></i> Upload & analyze your current resume
+                                        </a>
+                                    </li>
+                                    <li class="mb-2">
+                                        <a href="{{ url_for('dashboard') }}" class="text-decoration-none">
+                                            <i class="fas fa-chart-bar text-primary"></i> View your analysis dashboard
+                                        </a>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-lightbulb text-warning"></i> Get improvement suggestions
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-crosshairs text-info"></i> Compare with job roles
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('upload_resume') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-upload"></i> Analyze Current Resume
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template Previews -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">
+            <i class="fas fa-palette"></i> Template Previews
+        </h3>
+        <p class="text-center text-muted mb-4">
+            Get a sneak peek at some of the professional templates we're designing
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="bg-light rounded p-4 mb-3" style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-file-alt fa-4x text-muted"></i>
+                </div>
+                <h5 class="card-title">Professional</h5>
+                <p class="card-text text-muted">Clean, traditional layout perfect for corporate roles</p>
+                <span class="badge bg-primary">Coming Soon</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="bg-light rounded p-4 mb-3" style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-laptop-code fa-4x text-muted"></i>
+                </div>
+                <h5 class="card-title">Tech</h5>
+                <p class="card-text text-muted">Modern design optimized for technology professionals</p>
+                <span class="badge bg-primary">Coming Soon</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="bg-light rounded p-4 mb-3" style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-paint-brush fa-4x text-muted"></i>
+                </div>
+                <h5 class="card-title">Creative</h5>
+                <p class="card-text text-muted">Eye-catching layout for creative and design roles</p>
+                <span class="badge bg-primary">Coming Soon</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tips Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card bg-dark">
+            <div class="card-body">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-lightbulb text-warning"></i> 
+                    Resume Building Tips While You Wait
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning">Content Tips:</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Use action verbs to start bullet points</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Quantify achievements with numbers</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Tailor content to job descriptions</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Include relevant keywords naturally</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Keep descriptions concise and impactful</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-success">Format Tips:</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Use consistent fonts and sizes</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Maintain proper white space</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Use standard section headings</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Avoid graphics and images</li>
+                            <li class="mb-2"><i class="fas fa-arrow-right text-primary me-2"></i>Save as PDF for best compatibility</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

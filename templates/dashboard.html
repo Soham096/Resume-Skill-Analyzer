@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Resume Analyzer{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-6">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </h1>
+        <p class="lead">Track your resume analysis history and improvements</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <a href="{{ url_for('upload_resume') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus"></i> Upload New Resume
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-alt fa-3x text-primary mb-3"></i>
+                <h3 class="card-title">{{ total_resumes }}</h3>
+                <p class="card-text text-muted">Total Resumes</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                <h3 class="card-title">{{ "%.1f"|format(avg_score) }}%</h3>
+                <p class="card-text text-muted">Average Score</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                <h3 class="card-title">
+                    {% set best_score = resumes|map(attribute='overall_score')|max %}
+                    {{ "%.1f"|format(best_score) if best_score else "0.0" }}%
+                </h3>
+                <p class="card-text text-muted">Best Score</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if resumes %}
+<!-- Score Trend Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-area"></i> Score Trends
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="trendChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumes Table -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list"></i> All Resumes
+                </h5>
+                <div class="input-group" style="width: 300px;">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search resumes...">
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="resumesTable">
+                        <thead>
+                            <tr>
+                                <th>Resume</th>
+                                <th>Upload Date</th>
+                                <th>Overall Score</th>
+                                <th>ATS Score</th>
+                                <th>Keywords</th>
+                                <th>Format</th>
+                                <th>Readability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resume in resumes %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-file-{{ 'pdf' if resume.file_type == 'pdf' else 'word' }} me-2 text-muted"></i>
+                                        <div>
+                                            <div class="fw-bold">{{ resume.original_filename }}</div>
+                                            <small class="text-muted">{{ resume.file_type.upper() }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>{{ resume.upload_date.strftime('%Y-%m-%d') }}</div>
+                                    <small class="text-muted">{{ resume.upload_date.strftime('%H:%M') }}</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress me-2" style="width: 60px; height: 6px;">
+                                            <div class="progress-bar 
+                                                {% if resume.overall_score >= 80 %}bg-success
+                                                {% elif resume.overall_score >= 60 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ resume.overall_score }}%">
+                                            </div>
+                                        </div>
+                                        <span class="badge 
+                                            {% if resume.overall_score >= 80 %}bg-success
+                                            {% elif resume.overall_score >= 60 %}bg-warning
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ "%.1f"|format(resume.overall_score) }}%
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if resume.ats_score >= 80 %}bg-success
+                                        {% elif resume.ats_score >= 60 %}bg-warning
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ "%.1f"|format(resume.ats_score) }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if resume.keyword_score >= 80 %}bg-success
+                                        {% elif resume.keyword_score >= 60 %}bg-warning
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ "%.1f"|format(resume.keyword_score) }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if resume.format_score >= 80 %}bg-success
+                                        {% elif resume.format_score >= 60 %}bg-warning
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ "%.1f"|format(resume.format_score) }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if resume.readability_score >= 80 %}bg-success
+                                        {% elif resume.readability_score >= 60 %}bg-warning
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ "%.1f"|format(resume.readability_score) }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{{ url_for('view_analysis', resume_id=resume.id) }}" 
+                                           class="btn btn-outline-primary" title="View Analysis">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger" 
+                                                title="Delete Resume"
+                                                onclick="deleteResume({{ resume.id }}, '{{ resume.original_filename }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if resumes|length == 0 %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Resumes Yet</h4>
+                    <p class="text-muted mb-3">Upload your first resume to get started with analysis</p>
+                    <a href="{{ url_for('upload_resume') }}" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Resume
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clock"></i> Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for resume in resumes[:5] %}
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-upload text-primary me-3"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">{{ resume.original_filename }}</div>
+                            <small class="text-muted">{{ resume.upload_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <span class="badge 
+                            {% if resume.overall_score >= 80 %}bg-success
+                            {% elif resume.overall_score >= 60 %}bg-warning
+                            {% else %}bg-danger{% endif %}">
+                            {{ "%.0f"|format(resume.overall_score) }}%
+                        </span>
+                    </div>
+                {% endfor %}
+                
+                {% if resumes|length == 0 %}
+                    <p class="text-muted text-center py-3">No recent activity</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lightbulb"></i> Quick Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item border-0 px-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Use standard section headers like "Experience" and "Skills"
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Include relevant keywords for your target role
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Keep formatting simple and ATS-friendly
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Quantify your achievements with numbers
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Regularly update and re-analyze your resume
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="row">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-file-upload fa-4x text-muted mb-4"></i>
+            <h2 class="text-muted mb-3">Welcome to Resume Analyzer</h2>
+            <p class="lead text-muted mb-4">Upload your first resume to get started with AI-powered analysis</p>
+            <a href="{{ url_for('upload_resume') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-upload"></i> Upload Your First Resume
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteFileName"></strong>?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if resumes %}
+<script>
+// Trend chart
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+const resumeData = [
+    {% for resume in resumes|reverse %}
+    {
+        date: '{{ resume.upload_date.strftime("%m/%d") }}',
+        overall: {{ resume.overall_score }},
+        ats: {{ resume.ats_score }},
+        keywords: {{ resume.keyword_score }}
+    }{{ "," if not loop.last }}
+    {% endfor %}
+];
+
+new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: resumeData.map(d => d.date),
+        datasets: [
+            {
+                label: 'Overall Score',
+                data: resumeData.map(d => d.overall),
+                borderColor: 'rgb(13, 110, 253)',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                tension: 0.4
+            },
+            {
+                label: 'ATS Score',
+                data: resumeData.map(d => d.ats),
+                borderColor: 'rgb(25, 135, 84)',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                tension: 0.4
+            },
+            {
+                label: 'Keyword Score',
+                data: resumeData.map(d => d.keywords),
+                borderColor: 'rgb(255, 193, 7)',
+                backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                tension: 0.4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                position: 'top',
+            }
+        }
+    }
+});
+
+// Search functionality
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const table = document.getElementById('resumesTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const nameCell = rows[i].getElementsByTagName('td')[0];
+        if (nameCell) {
+            const textValue = nameCell.textContent || nameCell.innerText;
+            if (textValue.toLowerCase().indexOf(filter) > -1) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+});
+
+// Delete resume function
+function deleteResume(resumeId, filename) {
+    document.getElementById('deleteFileName').textContent = filename;
+    document.getElementById('deleteForm').action = '/delete/' + resumeId;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endif %}
+{% endblock %}

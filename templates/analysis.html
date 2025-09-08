@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analysis - {{ resume.original_filename }}{% endblock %}
+
+{% block content %}
+<!-- Resume Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="card-title mb-2">
+                            <i class="fas fa-file-{{ 'pdf' if resume.file_type == 'pdf' else 'word' }}"></i>
+                            {{ resume.original_filename }}
+                        </h2>
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-calendar"></i> Uploaded: {{ resume.upload_date.strftime('%Y-%m-%d %H:%M') }}
+                            <span class="ms-3">
+                                <i class="fas fa-file"></i> Type: {{ resume.file_type.upper() }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="overall-score">
+                            <h3 class="mb-0">Overall Score</h3>
+                            <div class="display-4 fw-bold 
+                                {% if resume.overall_score >= 80 %}text-success
+                                {% elif resume.overall_score >= 60 %}text-warning
+                                {% else %}text-danger{% endif %}">
+                                {{ "%.1f"|format(resume.overall_score) }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Score Breakdown -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-bar"></i> Score Breakdown
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="scoresChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tachometer-alt"></i> Detailed Metrics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="text-center p-3 border rounded">
+                            <div class="h4 mb-1 
+                                {% if resume.ats_score >= 80 %}text-success
+                                {% elif resume.ats_score >= 60 %}text-warning
+                                {% else %}text-danger{% endif %}">
+                                {{ "%.1f"|format(resume.ats_score) }}%
+                            </div>
+                            <small class="text-muted">ATS Compatibility</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-3 border rounded">
+                            <div class="h4 mb-1 
+                                {% if resume.keyword_score >= 80 %}text-success
+                                {% elif resume.keyword_score >= 60 %}text-warning
+                                {% else %}text-danger{% endif %}">
+                                {{ "%.1f"|format(resume.keyword_score) }}%
+                            </div>
+                            <small class="text-muted">Keyword Match</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-3 border rounded">
+                            <div class="h4 mb-1 
+                                {% if resume.format_score >= 80 %}text-success
+                                {% elif resume.format_score >= 60 %}text-warning
+                                {% else %}text-danger{% endif %}">
+                                {{ "%.1f"|format(resume.format_score) }}%
+                            </div>
+                            <small class="text-muted">Format Quality</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-3 border rounded">
+                            <div class="h4 mb-1 
+                                {% if resume.readability_score >= 80 %}text-success
+                                {% elif resume.readability_score >= 60 %}text-warning
+                                {% else %}text-danger{% endif %}">
+                                {{ "%.1f"|format(resume.readability_score) }}%
+                            </div>
+                            <small class="text-muted">Readability</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Keywords Analysis -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-check-circle text-success"></i> Found Keywords
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if resume.identified_keywords %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for keyword in resume.identified_keywords[:20] %}
+                            <span class="badge bg-success">{{ keyword }}</span>
+                        {% endfor %}
+                        {% if resume.identified_keywords|length > 20 %}
+                            <span class="badge bg-secondary">+{{ resume.identified_keywords|length - 20 }} more</span>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No keywords identified</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> Missing Keywords
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if resume.missing_keywords %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for keyword in resume.missing_keywords[:15] %}
+                            <span class="badge bg-warning text-dark">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-success">All important keywords found!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skills Analysis -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cogs"></i> Identified Skills
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if resume.identified_skills %}
+                    <div class="row">
+                        {% for skill in resume.identified_skills[:24] %}
+                            <div class="col-md-3 col-sm-4 col-6 mb-2">
+                                <span class="badge bg-primary w-100">{{ skill }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if resume.identified_skills|length > 24 %}
+                        <p class="mt-3 mb-0 text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            And {{ resume.identified_skills|length - 24 }} more skills identified...
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No skills identified automatically. Consider adding more specific skills to your resume.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Role Comparison -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-crosshairs"></i> Compare with Job Roles
+                </h5>
+                <select class="form-select w-auto" id="jobRoleSelect">
+                    <option value="">Select a job role...</option>
+                    {% for role in job_roles %}
+                        <option value="{{ role.id }}">{{ role.name }} ({{ role.category }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="card-body">
+                <div id="jobRoleComparison" class="d-none">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-success">
+                                <i class="fas fa-check"></i> Matched Skills
+                            </h6>
+                            <div id="matchedSkills"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-warning">
+                                <i class="fas fa-plus"></i> Skills to Add
+                            </h6>
+                            <div id="missingSkills"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h6>Recommendations</h6>
+                        <div id="recommendations"></div>
+                    </div>
+                </div>
+                <div id="jobRolePrompt" class="text-center text-muted py-4">
+                    <i class="fas fa-arrow-up fa-2x mb-2"></i>
+                    <p>Select a job role above to see how your resume compares</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Improvement Suggestions -->
+{% if resume.suggestions %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lightbulb"></i> Improvement Suggestions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for suggestion in resume.suggestions %}
+                    <div class="alert 
+                        {% if suggestion.priority == 'high' %}alert-danger
+                        {% elif suggestion.priority == 'medium' %}alert-warning
+                        {% else %}alert-info{% endif %} 
+                        d-flex align-items-start" role="alert">
+                        <div class="me-3">
+                            <i class="fas 
+                                {% if suggestion.type == 'keywords' %}fa-key
+                                {% elif suggestion.type == 'skills' %}fa-cog
+                                {% elif suggestion.type == 'structure' %}fa-sitemap
+                                {% elif suggestion.type == 'contact' %}fa-address-card
+                                {% elif suggestion.type == 'content' %}fa-file-text
+                                {% else %}fa-info-circle{% endif %}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="alert-heading mb-1">{{ suggestion.message }}</h6>
+                            <p class="mb-0 small">{{ suggestion.details }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="{{ url_for('upload_resume') }}" class="btn btn-primary">
+                <i class="fas fa-upload"></i> Upload Another Resume
+            </a>
+            <a href="{{ url_for('resume_builder') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-edit"></i> Edit in Resume Builder
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+            </a>
+            <form method="POST" action="{{ url_for('delete_resume', resume_id=resume.id) }}" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger" 
+                        onclick="return confirm('Are you sure you want to delete this resume?')">
+                    <i class="fas fa-trash"></i> Delete Resume
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize scores chart
+const ctx = document.getElementById('scoresChart').getContext('2d');
+new Chart(ctx, {
+    type: 'radar',
+    data: {
+        labels: ['ATS Compatibility', 'Keywords', 'Format', 'Readability'],
+        datasets: [{
+            label: 'Score',
+            data: [
+                {{ resume.ats_score }},
+                {{ resume.keyword_score }},
+                {{ resume.format_score }},
+                {{ resume.readability_score }}
+            ],
+            backgroundColor: 'rgba(13, 110, 253, 0.2)',
+            borderColor: 'rgba(13, 110, 253, 1)',
+            borderWidth: 2,
+            pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+            pointBorderColor: '#fff',
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: 'rgba(13, 110, 253, 1)'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            r: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    stepSize: 20
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// Job role comparison
+document.getElementById('jobRoleSelect').addEventListener('change', function() {
+    const roleId = this.value;
+    const comparisonDiv = document.getElementById('jobRoleComparison');
+    const promptDiv = document.getElementById('jobRolePrompt');
+    
+    if (!roleId) {
+        comparisonDiv.classList.add('d-none');
+        promptDiv.classList.remove('d-none');
+        return;
+    }
+    
+    fetch(`/api/analyze_with_job/{{ resume.id }}?job_role_id=${roleId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+                return;
+            }
+            
+            // Show matched skills
+            const matchedSkills = document.getElementById('matchedSkills');
+            matchedSkills.innerHTML = data.matched_skills.length > 0 
+                ? data.matched_skills.map(skill => `<span class="badge bg-success me-1 mb-1">${skill}</span>`).join('')
+                : '<span class="text-muted">No skills matched</span>';
+            
+            // Show missing skills
+            const missingSkills = document.getElementById('missingSkills');
+            missingSkills.innerHTML = data.missing_skills.length > 0
+                ? data.missing_skills.map(skill => `<span class="badge bg-warning text-dark me-1 mb-1">${skill}</span>`).join('')
+                : '<span class="text-success">All required skills found!</span>';
+            
+            // Show recommendations
+            const recommendations = document.getElementById('recommendations');
+            recommendations.innerHTML = data.recommendations
+                ? data.recommendations.map(rec => `<div class="alert alert-info py-2 mb-1">${rec}</div>`).join('')
+                : '<div class="alert alert-success py-2 mb-1">Great match for this role!</div>';
+            
+            promptDiv.classList.add('d-none');
+            comparisonDiv.classList.remove('d-none');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading job role comparison');
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,341 @@
+/* Custom CSS for Resume Analyzer */
+
+/* Override some Bootstrap variables for better theming */
+:root {
+  --bs-body-bg: var(--bs-dark);
+  --bs-body-color: var(--bs-light);
+}
+
+/* Animation classes */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.animate-on-scroll.animated {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Custom card hover effects */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+/* Progress bars with custom styling */
+.progress {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.progress-bar {
+  transition: width 0.6s ease;
+}
+
+/* Score indicators */
+.score-indicator {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 60px;
+  font-weight: bold;
+  color: white;
+}
+
+.score-high {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.score-medium {
+  background: linear-gradient(135deg, #ffc107, #fd7e14);
+}
+
+.score-low {
+  background: linear-gradient(135deg, #dc3545, #e83e8c);
+}
+
+/* File upload area styling */
+.file-upload-area {
+  border: 2px dashed var(--bs-border-color);
+  border-radius: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.file-upload-area:hover {
+  border-color: var(--bs-primary);
+  background-color: rgba(13, 110, 253, 0.05);
+}
+
+.file-upload-area.drag-over {
+  border-color: var(--bs-success);
+  background-color: rgba(25, 135, 84, 0.1);
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  height: 300px;
+  margin: 1rem 0;
+}
+
+/* Badge styling */
+.badge {
+  font-size: 0.75em;
+}
+
+.badge-outline {
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
+/* Loading states */
+.loading {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.spinner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Custom scrollbar for webkit browsers */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bs-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bs-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bs-light);
+}
+
+/* Keyword tags */
+.keyword-tag {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  margin: 0.125rem;
+  background: var(--bs-primary);
+  color: white;
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  transition: background-color 0.2s ease;
+}
+
+.keyword-tag:hover {
+  background: var(--bs-primary-dark);
+}
+
+.keyword-tag.missing {
+  background: var(--bs-warning);
+  color: var(--bs-dark);
+}
+
+/* Suggestion cards */
+.suggestion-card {
+  border-left: 4px solid var(--bs-primary);
+  background: rgba(13, 110, 253, 0.05);
+}
+
+.suggestion-card.priority-high {
+  border-left-color: var(--bs-danger);
+  background: rgba(220, 53, 69, 0.05);
+}
+
+.suggestion-card.priority-medium {
+  border-left-color: var(--bs-warning);
+  background: rgba(255, 193, 7, 0.05);
+}
+
+/* Analysis timeline */
+.analysis-timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.analysis-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--bs-border-color);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -1.75rem;
+  top: 0.25rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bs-primary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .display-4 {
+    font-size: 2rem;
+  }
+  
+  .chart-container {
+    height: 250px;
+  }
+  
+  .btn-group .btn {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+/* Print styles */
+@media print {
+  .navbar,
+  .btn,
+  .alert,
+  footer {
+    display: none !important;
+  }
+  
+  .card {
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+  
+  .container {
+    max-width: none !important;
+  }
+}
+
+/* Accessibility improvements */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Focus styles */
+.btn:focus,
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .card {
+    border: 2px solid;
+  }
+  
+  .btn {
+    border: 2px solid;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll,
+  .card,
+  .progress-bar,
+  .keyword-tag {
+    transition: none;
+  }
+}
+
+/* Dark mode specific adjustments */
+[data-bs-theme="dark"] .file-upload-area {
+  border-color: var(--bs-border-color-translucent);
+}
+
+[data-bs-theme="dark"] .file-upload-area:hover {
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+/* Status indicators */
+.status-online {
+  color: var(--bs-success);
+}
+
+.status-warning {
+  color: var(--bs-warning);
+}
+
+.status-error {
+  color: var(--bs-danger);
+}
+
+/* Icon alignments */
+.icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Table enhancements */
+.table-hover tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Modal enhancements */
+.modal-content {
+  border: none;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.3);
+}
+
+/* Form enhancements */
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+  opacity: 0.65;
+  transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+}
+
+/* Custom utility classes */
+.text-gradient {
+  background: linear-gradient(45deg, var(--bs-primary), var(--bs-info));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.border-gradient {
+  border: 2px solid;
+  border-image: linear-gradient(45deg, var(--bs-primary), var(--bs-info)) 1;
+}
